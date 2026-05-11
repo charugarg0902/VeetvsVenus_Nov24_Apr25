@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Veet vs Gillette Venus — National India · Nov 2024–Apr 2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  :root {
+    --navy:#0F1B35;--navy2:#1A2D52;
+    --veet:#7C5CBF;--veet-lt:#EEF0FF;--veet-dk:#5E35B1;
+    --strip:#9C27B0;--strip-lt:#F3E5F5;
+    --venus:#0077C8;--venus-lt:#EFF6FF;
+    --pos:#22A699;--pos-lt:#D0F0EB;--neu:#F5A623;--neu-lt:#FEF0D5;
+    --neg:#D64045;--neg-lt:#FAE0E1;
+    --bg:#F1F3F8;--card:#FFFFFF;--txt:#0F1B35;--txt2:#506080;--border:#E0E6EF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);}
+  .top-bar{background:var(--navy);padding:0 36px;display:flex;align-items:center;justify-content:space-between;height:64px;border-bottom:4px solid transparent;border-image:linear-gradient(to right,var(--veet) 50%,var(--venus) 50%) 1;}
+  .top-bar .logo{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#fff;}
+  .top-bar .logo .vc{color:#B39DDB;}.top-bar .logo .vs{color:rgba(255,255,255,0.35);margin:0 8px;}.top-bar .logo .gc{color:#5BC8F5;}
+  .top-bar .meta{font-size:11px;color:rgba(255,255,255,0.5);text-align:right;line-height:1.6;}
+  .top-bar .meta strong{color:#fff;}
+  .method-bar{background:var(--navy2);padding:10px 36px;display:flex;gap:0;}
+  .mb-seg{flex:1;display:flex;align-items:center;gap:10px;padding:8px 20px;border-right:1px solid rgba(255,255,255,0.1);}
+  .mb-seg:last-child{border-right:none;}
+  .mb-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .mb-label{font-size:11px;color:rgba(255,255,255,0.55);line-height:1.3;}
+  .mb-label strong{display:block;font-size:12px;color:#fff;font-weight:600;}
+  .dashboard{padding:22px 36px;}
+  .section-label{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--txt2);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+  .row{display:flex;gap:14px;margin-bottom:18px;align-items:stretch;}
+  .card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:18px 20px;overflow:hidden;}
+  .card-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px;}
+  .card-sub{font-size:11px;color:var(--txt2);margin-bottom:12px;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+  .kpi-card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px 18px;position:relative;overflow:hidden;}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .kpi-label{font-size:11px;color:var(--txt2);font-weight:500;margin-bottom:5px;}
+  .kpi-val{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;line-height:1;margin-bottom:4px;}
+  .kpi-sub{font-size:10px;color:var(--txt2);}
+  .stacked-bar{display:flex;height:18px;border-radius:3px;overflow:hidden;margin-top:8px;}
+  .sb-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:600;}
+  .q-table{width:100%;border-collapse:collapse;font-size:11px;}
+  .q-table th{padding:8px 10px;background:#F6F8FC;font-weight:600;font-size:10px;color:var(--txt2);border-bottom:1px solid var(--border);text-align:center;}
+  .q-table th:first-child{text-align:left;}
+  .q-table td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle;}
+  .q-table td:first-child{text-align:left;font-weight:600;}
+  .q-table tr:last-child td{border-bottom:none;}
+  .brand-pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700;color:#fff;}
+  .net-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+  .net-hi{background:#D5F5E3;color:#0B6B62;}.net-mid{background:#FEF9E7;color:#7A5000;}.net-lo{background:#FDEDEC;color:#8B1E21;}
+  .pbr{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .pbl{font-size:10px;color:var(--txt2);flex-shrink:0;}
+  .pbo{flex:1;height:10px;background:#EEF1F7;border-radius:3px;overflow:hidden;}
+  .pbi{height:100%;border-radius:3px;}
+  .pbp{width:40px;text-align:right;font-weight:700;font-size:10px;}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--txt2);}
+  .legend-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  .kw-chips{display:flex;flex-wrap:wrap;gap:5px;}
+  .chip{padding:3px 8px;border-radius:14px;font-size:10px;font-weight:500;}
+  .chip.pos{background:var(--pos-lt);color:#0B6B62;}.chip.neg{background:var(--neg-lt);color:#8B1E21;}
+  .chip.strip{background:var(--strip-lt);color:#6A1B9A;}.chip.venus{background:var(--venus-lt);color:#01579B;}
+  .chip.cream{background:var(--veet-lt);color:#4A148C;}
+  .insight-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px;}
+  .insight-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+  .insight-title{font-size:11px;font-weight:600;margin-bottom:2px;}
+  .insight-body{font-size:10px;color:var(--txt2);line-height:1.4;}
+  .method-card{border-radius:10px;padding:14px;border:1px solid var(--border);flex:1;}
+  .footer{background:var(--navy);padding:12px 36px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .footer p{font-size:10px;color:rgba(255,255,255,0.35);}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">
+    <span class="vc">Veet India</span><span class="vs">vs</span><span class="gc">Gillette Venus</span>
+    <span style="color:rgba(255,255,255,0.4);font-size:13px;font-weight:400;"> — National · Nov 2024–Apr 2025 · Method Comparison</span>
+  </div>
+  <div class="meta">
+    <strong>India National · Nov 2024–Apr 2025 · Veet n=332 · Gillette Venus n=161 · Total n=493</strong><br>
+    Veet HRC (Cream) · Veet Wax Strips · Gillette Venus (Razor) · Month-wise · Pre-Campaign Period<br>
+    Senior Leadership · Internal Use Only
+  </div>
+</div>
+
+<div class="method-bar">
+  <div class="mb-seg"><div class="mb-dot" style="background:#7C5CBF;"></div><div class="mb-label"><strong>Veet HRC — Hair Removal Cream</strong>n=248 · 5-min application · Chemical-based · No campaign</div></div>
+  <div class="mb-seg"><div class="mb-dot" style="background:#9C27B0;"></div><div class="mb-label"><strong>Veet Wax Strips — Wax</strong>n=84 · 4-week result · Mechanical · Consistently highest sentiment</div></div>
+  <div class="mb-seg"><div class="mb-dot" style="background:#0077C8;"></div><div class="mb-label"><strong>Gillette Venus — Razor</strong>n=161 · Instant · Jan 2025 new-year boost · No campaign</div></div>
+  <div class="mb-seg" style="flex:0.5;min-width:130px;"><div class="mb-dot" style="background:#5E35B1;"></div><div class="mb-label"><strong>Veet Overall</strong>n=332 · HRC + Strips combined</div></div>
+</div>
+
+<div class="dashboard">
+
+  <div class="section-label">Overall Sentiment KPIs · National India · Nov 2024–Apr 2025 · Full Period</div>
+  <div class="kpi-grid">
+    <div class="kpi-card" style="border-top:3px solid #5E35B1;">
+      <div class="kpi-label" style="color:#5E35B1;">Veet Overall (HRC + Strips)</div>
+      <div class="kpi-val" style="color:#5E35B1;">+37.7%</div>
+      <div class="kpi-sub">Net Sentiment · n=332</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:56.3%;">56.3%</div><div class="sb-seg" style="background:#F5A623;width:25.0%;">25.0%</div><div class="sb-seg" style="background:#D64045;width:18.7%;">18.7%</div></div>
+    </div>
+    <div class="kpi-card" style="border-top:3px solid var(--veet);">
+      <div class="kpi-label" style="color:var(--veet);">Veet HRC — Cream Only</div>
+      <div class="kpi-val" style="color:var(--veet);">+32.3%</div>
+      <div class="kpi-sub">Net Sentiment · n=248</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:52.8%;">52.8%</div><div class="sb-seg" style="background:#F5A623;width:26.6%;">26.6%</div><div class="sb-seg" style="background:#D64045;width:20.6%;">20.6%</div></div>
+    </div>
+    <div class="kpi-card" style="border-top:3px solid var(--strip);">
+      <div class="kpi-label" style="color:var(--strip);">Veet Wax Strips ⭐</div>
+      <div class="kpi-val" style="color:var(--strip);">+53.6%</div>
+      <div class="kpi-sub">Net Sentiment · n=84 · Highest of all</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:66.7%;">66.7%</div><div class="sb-seg" style="background:#F5A623;width:20.2%;">20.2%</div><div class="sb-seg" style="background:#D64045;width:13.1%;">13.1%</div></div>
+    </div>
+    <div class="kpi-card" style="border-top:3px solid var(--venus);">
+      <div class="kpi-label" style="color:var(--venus);">Gillette Venus — Razor</div>
+      <div class="kpi-val" style="color:var(--venus);">+30.4%</div>
+      <div class="kpi-sub">Net Sentiment · n=161</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:52.8%;">52.8%</div><div class="sb-seg" style="background:#F5A623;width:24.8%;">24.8%</div><div class="sb-seg" style="background:#D64045;width:22.4%;">22.4%</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Monthly Net Sentiment % — Three-Way Method Comparison · Nov 2024–Apr 2025</div>
+  <div class="row">
+    <div class="card" style="flex:1.2;">
+      <div class="card-title">Net Sentiment % by Month — All Views</div>
+      <div class="card-sub">Cream vs Wax Strips vs Razor · Month-wise · Green ≥35% · Amber 20–34% · Red &lt;20%</div>
+      <table class="q-table">
+        <thead><tr><th>Brand / View</th><th>Method</th><th>Nov-24</th><th>Dec-24</th><th>Jan-25</th><th>Feb-25</th><th>Mar-25</th><th>Apr-25</th><th>Overall</th></tr></thead>
+        <tbody>
+          <tr style="background:#EDE7F6;border-top:2px solid #5E35B1;">
+            <td><span class="brand-pill" style="background:#5E35B1;">Veet Overall</span></td>
+            <td style="font-size:10px;color:#5E35B1;">HRC + Strips</td>
+            <td><span class="net-badge net-mid">+33.3%</span></td>
+            <td><span class="net-badge net-mid">+31.5%</span></td>
+            <td><span class="net-badge net-mid">+33.3%</span></td>
+            <td><span class="net-badge net-hi">+46.3%</span></td>
+            <td><span class="net-badge net-hi">+37.5%</span></td>
+            <td><span class="net-badge net-hi">+42.6%</span></td>
+            <td><span class="net-badge net-hi">+37.7%</span></td>
+          </tr>
+          <tr style="background:var(--veet-lt);">
+            <td><span class="brand-pill" style="background:var(--veet);">Veet HRC</span></td>
+            <td style="font-size:10px;color:var(--veet);">Cream</td>
+            <td><span class="net-badge net-mid">+23.7%</span></td>
+            <td><span class="net-badge net-hi">+30.0%</span></td>
+            <td><span class="net-badge net-mid">+19.4%</span></td>
+            <td><span class="net-badge net-hi">+35.0%</span></td>
+            <td><span class="net-badge net-hi">+43.8%</span></td>
+            <td><span class="net-badge net-hi">+37.0%</span></td>
+            <td><span class="net-badge net-mid">+32.3%</span></td>
+          </tr>
+          <tr style="background:var(--strip-lt);">
+            <td><span class="brand-pill" style="background:var(--strip);">Veet Wax Strips ⭐</span></td>
+            <td style="font-size:10px;color:var(--strip);">Wax Strips</td>
+            <td><span class="net-badge net-hi">+61.5%</span></td>
+            <td><span class="net-badge net-hi">+35.7%</span></td>
+            <td><span class="net-badge net-hi">+75.0%</span></td>
+            <td><span class="net-badge net-hi">+78.6%</span></td>
+            <td><span class="net-badge net-mid">+18.8%</span></td>
+            <td><span class="net-badge net-hi">+60.0%</span></td>
+            <td><span class="net-badge net-hi">+53.6%</span></td>
+          </tr>
+          <tr style="background:var(--venus-lt);border-top:2px solid var(--venus);">
+            <td><span class="brand-pill" style="background:var(--venus);">Gillette Venus</span></td>
+            <td style="font-size:10px;color:var(--venus);">Razor</td>
+            <td><span class="net-badge net-lo">+16.0%</span></td>
+            <td><span class="net-badge net-hi">+33.3%</span></td>
+            <td><span class="net-badge net-hi">+50.0%</span></td>
+            <td><span class="net-badge net-mid">+17.9%</span></td>
+            <td><span class="net-badge net-mid">+15.4%</span></td>
+            <td><span class="net-badge net-hi">+48.0%</span></td>
+            <td><span class="net-badge net-mid">+30.4%</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;padding:10px;background:#F8F5FF;border-radius:8px;">
+        <div style="font-size:11px;font-weight:600;color:#5E35B1;margin-bottom:4px;">Veet Wax Strips leads every month except March — consistently the strongest format</div>
+        <div style="font-size:10px;color:var(--txt2);">Venus's Jan 2025 peak (+50.0%) is the only month where Gillette beats Veet Overall. Driven by new-year routine discovery on Amazon IN and Flipkart. Veet HRC at its lowest in Jan (+19.4%) — post-festive lull with no campaign counter.</div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <div class="card-title">Monthly Net Sentiment Trend</div>
+      <div class="card-sub">All three methods tracked · Nov 2024–Apr 2025</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#5E35B1;"></span>Veet Overall</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#7C5CBF;"></span>Veet HRC</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#9C27B0;"></span>Wax Strips</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#0077C8;"></span>Gillette Venus</span>
+      </div>
+      <div style="position:relative;width:100%;height:250px;">
+        <canvas id="trendChart">Monthly sentiment trend Nov 2024 to Apr 2025</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Veet HRC vs Gillette Venus — Direct Cream vs Razor Comparison · Month-wise</div>
+  <div class="row">
+    <div class="card" style="flex:1;">
+      <div class="card-title">Head-to-Head · Cream vs Razor · Full Period</div>
+      <div class="card-sub">Pre-campaign baseline — pure product experience for both</div>
+      <div style="margin-top:10px;">
+        <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:600;color:var(--veet);">Veet HRC (Cream)</span><span style="font-size:11px;font-weight:700;color:var(--veet);">Net +32.3%</span></div>
+          <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:52.8%;">52.8%</div><div class="sb-seg" style="background:#F5A623;width:26.6%;">26.6%</div><div class="sb-seg" style="background:#D64045;width:20.6%;">20.6%</div></div>
+        </div>
+        <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:600;color:var(--venus);">Gillette Venus (Razor)</span><span style="font-size:11px;font-weight:700;color:var(--venus);">Net +30.4%</span></div>
+          <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:52.8%;">52.8%</div><div class="sb-seg" style="background:#F5A623;width:24.8%;">24.8%</div><div class="sb-seg" style="background:#D64045;width:22.4%;">22.4%</div></div>
+        </div>
+        <div style="padding:10px;background:#EEF0FF;border-radius:8px;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:600;color:var(--veet);margin-bottom:5px;">Pre-campaign baseline: Veet HRC leads Venus by +1.9pp</div>
+          <div class="pbr"><div class="pbl" style="width:80px;">Positive</div><div class="pbo"><div class="pbi" style="width:1%;background:#ccc;"></div></div><div class="pbp" style="color:var(--txt2);">Tied 52.8%</div></div>
+          <div class="pbr"><div class="pbl" style="width:80px;">Neutral gap</div><div class="pbo"><div class="pbi" style="width:18%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">HRC +1.8pp</div></div>
+          <div class="pbr"><div class="pbl" style="width:80px;">Negative gap</div><div class="pbo"><div class="pbi" style="width:18%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--neg);">Venus -1.8pp more neg</div></div>
+        </div>
+        <div style="padding:10px;background:#F3E5F5;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;color:var(--strip);margin-bottom:3px;">⭐ Wax Strips outperforms both by a wide margin</div>
+          <div style="font-size:10px;color:var(--txt2);">Net +53.6% — 21.3pp ahead of HRC, 23.2pp ahead of Venus. Pre-campaign, strips is Veet's best-performing format with no investment behind it.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <div class="card-title">Month-by-Month · HRC vs Venus</div>
+      <div class="card-sub">Who leads each month in direct cream vs razor comparison</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+        <div style="padding:9px;background:#FFF3E0;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;margin-bottom:5px;">Nov-24</div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--veet);font-weight:600;">HRC</div><div class="pbo"><div class="pbi" style="width:23.7%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+23.7%</div></div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--venus);font-weight:600;">Venus</div><div class="pbo"><div class="pbi" style="width:16%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--venus);">+16.0%</div></div>
+          <div style="font-size:10px;color:var(--pos);margin-top:3px;">HRC leads +7.7pp · Venus weakest month</div>
+        </div>
+        <div style="padding:9px;background:#E8EAF6;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;margin-bottom:5px;">Dec-24</div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--veet);font-weight:600;">HRC</div><div class="pbo"><div class="pbi" style="width:30%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+30.0%</div></div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--venus);font-weight:600;">Venus</div><div class="pbo"><div class="pbi" style="width:33.3%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--venus);">+33.3%</div></div>
+          <div style="font-size:10px;color:var(--neg);margin-top:3px;">Venus leads +3.3pp · Festive gifting behaviour</div>
+        </div>
+        <div style="padding:9px;background:#E3F2FD;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;margin-bottom:5px;">Jan-25 — Venus peak</div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--veet);font-weight:600;">HRC</div><div class="pbo"><div class="pbi" style="width:19.4%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+19.4%</div></div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--venus);font-weight:600;">Venus</div><div class="pbo"><div class="pbi" style="width:50%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--venus);">+50.0%</div></div>
+          <div style="font-size:10px;color:var(--neg);margin-top:3px;">Venus leads +30.6pp · New-year discovery surge</div>
+        </div>
+        <div style="padding:9px;background:#F3E5F5;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;margin-bottom:5px;">Feb-25 — HRC recovery</div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--veet);font-weight:600;">HRC</div><div class="pbo"><div class="pbi" style="width:35%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+35.0%</div></div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--venus);font-weight:600;">Venus</div><div class="pbo"><div class="pbi" style="width:17.9%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--venus);">+17.9%</div></div>
+          <div style="font-size:10px;color:var(--pos);margin-top:3px;">HRC leads +17.1pp · Venus dips sharply</div>
+        </div>
+        <div style="padding:9px;background:#E8F5E9;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;margin-bottom:5px;">Mar-25</div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--veet);font-weight:600;">HRC</div><div class="pbo"><div class="pbi" style="width:43.8%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+43.8%</div></div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--venus);font-weight:600;">Venus</div><div class="pbo"><div class="pbi" style="width:15.4%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--venus);">+15.4%</div></div>
+          <div style="font-size:10px;color:var(--pos);margin-top:3px;">HRC leads +28.4pp · Summer prep driving cream</div>
+        </div>
+        <div style="padding:9px;background:#FFF9C4;border-radius:8px;">
+          <div style="font-size:11px;font-weight:600;margin-bottom:5px;">Apr-25</div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--veet);font-weight:600;">HRC</div><div class="pbo"><div class="pbi" style="width:37%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+37.0%</div></div>
+          <div class="pbr"><div class="pbl" style="width:60px;color:var(--venus);font-weight:600;">Venus</div><div class="pbo"><div class="pbi" style="width:48%;background:var(--venus);"></div></div><div class="pbp" style="color:var(--venus);">+48.0%</div></div>
+          <div style="font-size:10px;color:var(--neg);margin-top:3px;">Venus leads +11pp · Pre-summer routine switch</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <div class="card-title">Method Comparison Lens</div>
+      <div class="card-sub">Why consumers choose each method — pre-campaign</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <div style="padding:9px;background:var(--veet-lt);border-radius:8px;border-left:3px solid var(--veet);">
+          <div style="font-size:11px;font-weight:700;color:var(--veet);margin-bottom:4px;">Veet HRC — Cream</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip cream">smooth skin</span><span class="chip cream">5-min removal</span><span class="chip cream">painless</span><span class="chip cream">derma tested</span><span class="chip cream">salon replacement</span></div>
+          <div class="kw-chips"><span class="chip neg">burning sensation</span><span class="chip neg">expensive</span><span class="chip neg">dark patches</span></div>
+        </div>
+        <div style="padding:9px;background:var(--strip-lt);border-radius:8px;border-left:3px solid var(--strip);">
+          <div style="font-size:11px;font-weight:700;color:var(--strip);margin-bottom:4px;">Veet Wax Strips ⭐</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip strip">salon-like results</span><span class="chip strip">long lasting</span><span class="chip strip">no chemicals</span><span class="chip strip">lasts 4 weeks</span><span class="chip strip">no smell</span></div>
+          <div class="kw-chips"><span class="chip neg">painful</span><span class="chip neg">expensive per use</span><span class="chip neg">leaves residue</span></div>
+        </div>
+        <div style="padding:9px;background:var(--venus-lt);border-radius:8px;border-left:3px solid var(--venus);">
+          <div style="font-size:11px;font-weight:700;color:var(--venus);margin-bottom:4px;">Gillette Venus — Razor</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip venus">quick and easy</span><span class="chip venus">convenient</span><span class="chip venus">no mess</span><span class="chip venus">smooth shave</span><span class="chip venus">no ingrown hair</span></div>
+          <div class="kw-chips"><span class="chip neg">skin darkening</span><span class="chip neg">hair grows thicker</span><span class="chip neg">expensive cartridge</span></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--neg-lt);color:var(--neg);">!</div>
+          <div><div class="insight-title">Jan 2025: Venus's new-year surge is a recurring vulnerability for Veet</div><div class="insight-body">Venus peaks at +50.0% net in Jan while Veet HRC hits its lowest at +19.4%. New-year grooming routine searches heavily favour "quick and easy" — razor wins on convenience when the consumer is starting a new habit. Veet has no January campaign to counter this.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--pos-lt);color:var(--pos);">✓</div>
+          <div><div class="insight-title">Mar–Apr: Summer prep swings back to Veet HRC</div><div class="insight-body">March and April see Veet HRC surge (+43.8%, +37.0%) as summer grooming intent rises. "Salon replacement" and "5-minute removal" keywords peak — cream's functional argument wins when consumers are thinking ahead about swimwear, summer dressing.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--strip-lt);color:var(--strip);">★</div>
+          <div><div class="insight-title">Wax Strips: strongest format pre and post campaign — still underinvested</div><div class="insight-body">Net +53.6% here vs +43.1% in the May 2025–Apr 2026 period. Strips is actually stronger pre-campaign when there is no campaign noise. The consistent top performer across both periods — no investment needed to drive great sentiment.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Veet vs Gillette Venus · National India · Nov 2024–Apr 2025 · Veet n=332 (HRC n=248, Strips n=84) · Gillette Venus n=161 · Total n=493</p>
+  <p>Three-way method comparison: Cream vs Wax Strips vs Razor · Month-wise · Pre-Campaign Period · Age/Gender/Tier excluded · Internal Use Only</p>
+</div>
+
+<script>
+const months=['Nov-24','Dec-24','Jan-25','Feb-25','Mar-25','Apr-25'];
+new Chart(document.getElementById('trendChart'),{
+  type:'line',
+  data:{labels:months,datasets:[
+    {label:'Veet Overall',data:[33.3,31.5,33.3,46.3,37.5,42.6],borderColor:'#5E35B1',backgroundColor:'rgba(94,53,177,0.08)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#5E35B1',fill:false,tension:0.3,borderDash:[6,3]},
+    {label:'Veet HRC (Cream)',data:[23.7,30.0,19.4,35.0,43.8,37.0],borderColor:'#7C5CBF',backgroundColor:'rgba(124,92,191,0.06)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#7C5CBF',fill:false,tension:0.3},
+    {label:'Veet Wax Strips',data:[61.5,35.7,75.0,78.6,18.8,60.0],borderColor:'#9C27B0',backgroundColor:'rgba(156,39,176,0.06)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#9C27B0',fill:false,tension:0.3},
+    {label:'Gillette Venus',data:[16.0,33.3,50.0,17.9,15.4,48.0],borderColor:'#0077C8',backgroundColor:'rgba(0,119,200,0.06)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#0077C8',fill:false,tension:0.3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,font:{size:10}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: +${ctx.raw.toFixed(1)}%`}}},
+    scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>(v>=0?'+':'')+v+'%',font:{size:10}},grid:{color:'#EEF1F7'}}}}
+});
+</script>
+</body>
+</html>
